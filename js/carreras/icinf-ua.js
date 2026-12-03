@@ -1,8 +1,26 @@
-import {deacc} from './parser.js';
+// Ingeniería Civil Informática, Universidad Autónoma de Chile.
+// Para agregar otra carrera: copia este archivo, cambia los datos y regístralo en js/carrera.js.
 
-// ===== Malla oficial Ing. Civil Informática – U. Autónoma (nombres del folleto oficial; créditos y prerrequisitos de mallapp.cl) =====
-// [id, código, nombre, semestre, créditos SCT, prerrequisitos, área]  área: b básica, p profesional, g general, x práctica
-export const MALLA = [
+export default {
+  id: 'icinf-ua',
+  nombre: 'Ingeniería Civil Informática',
+  universidad: 'Universidad Autónoma de Chile',
+  // Cómo aparece la carrera en la celda CARRERA de los Excel (las grillas de otras carreras se ignoran).
+  carreraExcel: /inform[aá]tica/i,
+
+  // Máximo de créditos SCT inscribibles por semestre según el reglamento.
+  // PENDIENTE: completar con el número del reglamento. Mientras sea null se usa maxProvisorio.
+  maxInscribible: null,
+  // Provisorio: la mayor carga semestral de la malla sin contar prácticas (semestre 4: 33 SCT).
+  maxProvisorio: 33,
+  // Las prácticas profesionales no cuentan para el límite de créditos.
+  practicasCuentanParaLimite: false,
+
+  // Malla oficial (nombres del folleto de la carrera; créditos y prerrequisitos de mallapp.cl).
+  // [id, código, nombre, semestre, créditos SCT, prerrequisitos, área]
+  // prerrequisitos: lista de ids, o {desde, hasta} = "todos los ramos del 1 al N"
+  // área: b básica, p profesional, g formación general, x práctica
+  malla: [
   [1,'INSCT104','Introducción a las Matemáticas',1,10,[],'b'],
   [2,'INSCT105','Introducción a la Ingeniería',1,6,[],'p'],
   [3,'INSCT110','Introducción a la Programación',1,8,[],'p'],
@@ -64,17 +82,10 @@ export const MALLA = [
   [61,'','Práctica II',10,12,{desde:1,hasta:53},'x'],
   [58,'ICFCT1101','Especialidad IV',11,4,[],'p'],
   [59,'INSCT130','Trabajo de Título II',11,18,{desde:1,hasta:57},'p'],
-].map(([id,cod,nom,sem,cr,pre,area])=>({id,cod,nom,sem,cr,pre,area}));
-export const BY_ID = Object.fromEntries(MALLA.map(r=>[r.id,r]));
-export function prereqIds(r){ if(Array.isArray(r.pre)) return r.pre; const o=[]; for(let i=r.pre.desde;i<=r.pre.hasta;i++) if(BY_ID[i]) o.push(i); return o; }
-export function prereqText(r){ if(Array.isArray(r.pre)) return r.pre.length? r.pre.map(i=>BY_ID[i].nom).join(', ') : 'Sin prerrequisitos'; return `Todos los ramos del 1 al ${r.pre.hasta} de la malla`; }
-export const DESC=(()=>{ const kids={}; MALLA.forEach(r=>prereqIds(r).forEach(p=>(kids[p]??=[]).push(r.id))); const memo={};
-  const walk=id=>{ if(memo[id]) return memo[id]; const s=new Set(); (kids[id]||[]).forEach(k=>{s.add(k);walk(k).forEach(x=>s.add(x));}); return memo[id]=s; };
-  return Object.fromEntries(MALLA.map(r=>[r.id,walk(r.id).size])); })();
+],
 
-// ===== Nombres de los Excel → ramos de la malla oficial =====
-export const keyName=s=>deacc(s).toUpperCase().replace(/\(EV\.? ?CICLO\)/g,'').replace(/[.()]/g,' ').replace(/\s+/g,' ').trim();
-export const ALIAS={
+  // Nombres como vienen en los Excel → id del ramo en la malla (sin tildes, en mayúsculas).
+  equivalencias: {
  'ALGEBRA':6,'ALGEBRA LINEAL':11,'ANALISIS Y MODELADO DE SISTEMAS':25,'ANALISIS Y MODELAMIENTO DE SISTEMAS':25,'APRENDIZAJE ACTIVO':5,
  'ARQUITECTURA DE SOFTWARE':40,'ARQUITECTURA EMPRESARIAL Y LID':52,'BASE DE DATOS II':32,'BASES DE DATOS II':32,'BASE DE DATOS I':23,'BASES DE DATOS I':23,
  'BIG DATA':31,'CALCULO I':7,'CALCULO II':12,'CALCULO III':17,'CCIA DATOS E INTELIGENCIA NEGOCIOS':42,'CIENCIA MATERIALES PARA ELECTRICIDAD':20,
@@ -89,9 +100,5 @@ export const ALIAS={
  'PRACTICA I':60,'PRACTICA II':61,'PROBABILIDAD Y ESTADISTICA COMPUTACIONAL':16,'PROCESOS TERMODINAMICOS':30,'PROGRA ORIENT OBJETOS':9,
  'PROGRAMACION ORIENTADA A OBJETOS':9,'PROGRAMACION CIENTIFICA':36,'QUIMICA Y MEDIO AMBIENTE':8,'REDES Y COMUNICACIONES':18,'SEGURIDAD DE REDES':26,
  'SISTEMAS OPERATIVOS':38,'TRABAJO DE TITULO':59,'TRABAJO DE TITULO I':56,'TRABAJO DE TITULO II':59,
+},
 };
-export function matchCourse(name){
-  const n=keyName(name); if(ALIAS[n]) return ALIAS[n];
-  const hit=MALLA.find(r=>keyName(r.nom)===n); return hit? hit.id : 0;
-}
-

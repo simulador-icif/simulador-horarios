@@ -35,7 +35,7 @@
 
 <section data-view="malla">
   <div class="row spread">
-    <div><h2>Ingeniería Civil Informática</h2><p class="note" style="margin:4px 0 0">Toca un ramo para marcarlo como aprobado. Al pasar el mouse se marcan sus prerrequisitos (borde de color) y lo que desbloquea (borde punteado).</p></div>
+    <div><div class="row" style="gap:8px;margin-bottom:6px"><label class="note" for="carSel">Carrera</label><select id="carSel"></select></div><h2 id="carNombre">Ingeniería Civil Informática</h2><p class="note" style="margin:4px 0 0">Toca un ramo para marcarlo como aprobado. Al pasar el mouse se marcan sus prerrequisitos (borde de color) y lo que desbloquea (borde punteado).</p></div>
     <div class="row"><label class="note" for="upto">Aprobé hasta</label>
       <select id="upto"><option value="">elegir semestre…</option></select><button id="clear">Limpiar</button></div>
   </div>
@@ -52,13 +52,18 @@
   <div class="panel">
     <div class="q"><h3>Planificación de horarios</h3><p>Si subiste más de un Excel, elige el semestre. <a href="#planificacion">Subir otro</a></p>
       <select id="per" style="width:100%"></select><p class="note" id="perNote" style="margin:8px 0 0"></p></div>
-    <div class="q"><div class="row spread"><h3>Créditos SCT máximos</h3><span class="big" id="crOut">30</span></div>
-      <input type="range" id="cr" min="10" max="42" step="1" value="30" aria-label="Créditos máximos">
-      <p class="note" style="margin:0">Un semestre normal de la malla tiene unos 30 SCT. Revisa el máximo que permite tu carrera.</p></div>
+    <div class="q"><h3>Créditos de este semestre</h3>
+      <p id="limInfo" style="color:var(--ink)"></p>
+      <div class="meter" id="limBar" aria-hidden="true"></div><p class="note" id="limUso" style="margin:6px 0 0"></p>
+      <details class="limEdit"><summary>Cambiar el límite</summary>
+        <label class="chk"><input type="checkbox" id="limPersonal"> Usar un límite distinto al máximo inscribible</label>
+        <div class="row spread"><input type="range" id="cr" min="10" max="60" step="1" aria-label="Límite de créditos"><span class="big" id="crOut"></span></div>
+        <p class="note" style="margin:0">Tomar más créditos que el máximo puede requerir autorización de tu carrera.</p>
+      </details></div>
   </div>
   <div class="count" id="count"></div>
-  <div class="row spread" style="margin-top:22px"><p class="note" style="margin:0">Ordenados por prioridad: primero los atrasados y los que desbloquean más ramos. La recomendación marca los de mayor prioridad que caben en tus créditos y no chocan entre sí.</p><button id="reco">Usar recomendación</button></div>
-  <div class="ramos" id="ramosList"></div>
+  <div class="row spread" style="margin-top:22px"><p class="note" style="margin:0">Primero van los atrasados y los de tu semestre actual; después, los que puedes adelantar. La recomendación sigue ese orden, sin pasar tu límite de créditos y sin ramos que choquen entre sí.</p><button id="reco">Usar recomendación</button></div>
+  <div id="ramosList"></div>
   <div class="row" style="margin-top:18px;justify-content:space-between"><button data-go="malla">Volver</button><button class="pri" data-go="horarios">Ver todos los horarios</button></div>
   </div>
 </section>
