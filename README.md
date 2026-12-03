@@ -57,3 +57,7 @@ Revisan, para cada planificación: que ninguna opción se inscriba sin su cáted
 - Horarios: Excel de planificación de la escuela. El repositorio no incluye ningún Excel ni datos de horarios: los `.xlsx` traen RUT de docentes y cada estudiante sube el suyo.
 
 Prototipo hecho por estudiantes. Siempre revisa tu horario en el sistema oficial antes de inscribir.
+
+## Autores
+- Martín Salinas ([@msalinasd444] (https://github.com/msalinasd444))
+- Vicente Sepúlveda ([@vic3mjk] (https://github.com/vic3mjk)) 
