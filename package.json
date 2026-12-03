@@ -1,0 +1,11 @@
+{
+  "name": "simulador-horarios",
+  "version": "1.1.0",
+  "description": "Simulador de toma de ramos para Ingeniería Civil Informática: cada estudiante sube el Excel de planificación del semestre y obtiene todos los horarios posibles sin topes.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node tests/pruebas.mjs",
+    "dev": "python3 -m http.server 8000"
+  }
+}

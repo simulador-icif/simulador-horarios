@@ -1,0 +1,6 @@
+# Los Excel originales traen datos personales de docentes (RUT): no se suben al repositorio.
+excel/*.xlsx
+~$*
+.DS_Store
+Thumbs.db
+node_modules/

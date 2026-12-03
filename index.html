@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de toma de ramos</title>
+<meta name="description" content="Simulador de toma de ramos: arma todos tus horarios posibles sin topes, con cátedra, laboratorio y ayudantía ligados por NRC.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315171c'/%3E%3Crect x='7' y='8' width='8' height='7' rx='2' fill='%23ff5a36'/%3E%3Crect x='17' y='8' width='8' height='12' rx='2' fill='%23fff'/%3E%3Crect x='7' y='17' width='8' height='7' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Arma tu horario sin topes</h1>
+  <p class="lead">Sube el Excel de planificación del semestre, marca lo que ya aprobaste y elige tus ramos: el simulador te muestra todas las formas posibles de armar tu semana, con cátedra, laboratorio y ayudantía siempre ligados por NRC.</p>
+  <nav class="steps" aria-label="Pasos">
+    <a href="#planificacion"><b>1</b>Planificación</a><a href="#malla"><b>2</b>Tu avance</a><a href="#ramos"><b>3</b>Ramos</a><a href="#horarios"><b>4</b>Horarios</a>
+  </nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section data-view="planificacion">
+  <h2>Sube el Excel de planificación</h2>
+  <p class="note" style="margin:4px 0 0;max-width:70ch">Es el archivo que envía la facultad cada semestre, con las secciones, NRC y horarios. Se procesa aquí mismo en tu navegador: no se sube a ningún servidor.</p>
+  <label class="drop" id="drop" for="xlsx">
+    <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><rect x="9" y="5" width="26" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 16h14M15 22h14M15 28h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="35" cy="35" r="9" fill="var(--acc)"/><path d="M35 39.5v-9M31 34l4-4 4 4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>Arrastra el Excel aquí o toca para elegirlo</b>
+    <span>Archivo .xlsx · puedes subir más de uno</span>
+    <input type="file" id="xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple>
+  </label>
+  <div id="loadStatus" aria-live="polite"></div>
+  <div class="row spread" style="margin-top:18px"><button id="reset" hidden>Borrar planificaciones cargadas</button><button class="pri" data-go="malla" id="goAvance" hidden>Siguiente: tu avance</button></div>
+</section>
+
+<section data-view="malla">
+  <div class="row spread">
+    <div><h2>Ingeniería Civil Informática</h2><p class="note" style="margin:4px 0 0">Toca un ramo para marcarlo como aprobado. Al pasar el mouse se marcan sus prerrequisitos (borde de color) y lo que desbloquea (borde punteado).</p></div>
+    <div class="row"><label class="note" for="upto">Aprobé hasta</label>
+      <select id="upto"><option value="">elegir semestre…</option></select><button id="clear">Limpiar</button></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="malla" id="malla"></div>
+  <div id="info">Pasa el mouse o toca un ramo para ver sus prerrequisitos.</div>
+  <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="pri" data-go="ramos">Siguiente: elegir ramos</button></div>
+</section>
+
+<section data-view="ramos">
+  <h2>¿Qué ramos vas a tomar?</h2>
+  <div id="ramosGate" style="margin-top:16px"></div>
+  <div id="ramosBody">
+  <div class="panel">
+    <div class="q"><h3>Planificación de horarios</h3><p>Si subiste más de un Excel, elige el semestre. <a href="#planificacion">Subir otro</a></p>
+      <select id="per" style="width:100%"></select><p class="note" id="perNote" style="margin:8px 0 0"></p></div>
+    <div class="q"><div class="row spread"><h3>Créditos SCT máximos</h3><span class="big" id="crOut">30</span></div>
+      <input type="range" id="cr" min="10" max="42" step="1" value="30" aria-label="Créditos máximos">
+      <p class="note" style="margin:0">Un semestre normal de la malla tiene unos 30 SCT. Revisa el máximo que permite tu carrera.</p></div>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="row spread" style="margin-top:22px"><p class="note" style="margin:0">Ordenados por prioridad: primero los atrasados y los que desbloquean más ramos. La recomendación marca los de mayor prioridad que caben en tus créditos y no chocan entre sí.</p><button id="reco">Usar recomendación</button></div>
+  <div class="ramos" id="ramosList"></div>
+  <div class="row" style="margin-top:18px;justify-content:space-between"><button data-go="malla">Volver</button><button class="pri" data-go="horarios">Ver todos los horarios</button></div>
+  </div>
+</section>
+
+<section data-view="horarios">
+  <div class="row spread"><h2 id="resTitle">Tus horarios, resumidos</h2><button data-go="ramos">Cambiar ramos</button></div>
+  <div id="results"></div>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <div class="row spread">
+    <div><h3>Datos</h3><p class="note" id="src" style="margin:4px 0 0">Todavía no has subido una planificación.</p></div>
+    <a class="btn" href="#planificacion" style="display:inline-flex;align-items:center;text-decoration:none">Cambiar Excel</a>
+  </div>
+  <p class="note">Prototipo hecho por estudiantes. Malla: folleto oficial de la carrera (créditos y prerrequisitos de mallapp.cl). Revisa siempre tu horario en el sistema oficial antes de inscribir.</p>
+</div></footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
